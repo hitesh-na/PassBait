@@ -1,4 +1,4 @@
-# PassBait 2.0
+# PassBait
 
 PassBait monitors access to a fake CSV in a Windows profile. It records directory listings separately from data reads and file-share permission checks. It helps you decide which events deserve review. It cannot block credential theft or identify the person operating a program.
 
