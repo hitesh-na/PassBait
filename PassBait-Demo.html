@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-jjulRYag9ZIIhB5YArQ3CV/jGoU9hxQ0wIYF8coZluA='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PassBait | Decoy activity</title>
+<style>
+:root{
+ --ink:#152d30;--text:#293f43;--muted:#5a7075;--line:#dde5e5;--soft:#f5f8f8;
+ --accent:#006d60;--mint:#e8f6f1;--lime:#bdf184;--dark:#10292c;--slab:white;
+ --red:#b5333e;--amber:#985604;--green:#0b755e;
+ --mono:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:#f4f7f7;color:var(--ink);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}button{border:0;background:none;padding:0}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #20a796;outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+button:hover:not(:disabled){filter:brightness(.96)}
+p,h1,h2,h3,h4,dl,dd{margin:0}
+h1{font-size:clamp(26px,2.6vw,34px);font-weight:670;line-height:1.15;letter-spacing:-1.1px}
+h2{font-size:18px;letter-spacing:-.4px;font-weight:650}
+h3{font-weight:650;font-size:15px}
+strong{font-weight:650}
+.wrap{width:min(1390px,94%);margin-inline:auto}
+.rail,.inline,.btn,.top,.toolbar,.pageline,.paneltitle,.legend,.kicker,.stathead,.rowtitle,.statuslabel,.actions{display:flex;align-items:center}
+.rail,.toolbar,.pageline,.paneltitle,.top,.rowtitle{justify-content:space-between;gap:12px}
+.inline,.btn,.legend,.stathead,.statuslabel,.actions{gap:8px}
+.svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;vertical-align:middle}
+.btn{border-radius:8px;line-height:20px;min-height:37px;justify-content:center;padding:8px 13px;background:var(--slab);border:1px solid #cfdada;box-shadow:0 1px 2px #10292c06;font-size:13px;font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.sm{font-size:12px;min-height:31px;padding:5px 9px}
+.btn.icon{padding:7px;min-width:33px;min-height:33px}
+.topbar{color:white;background:var(--dark)}
+.top{min-height:68px}
+.brand{gap:10px;font-size:22px;letter-spacing:-.75px;font-weight:670}
+.brand svg{width:34px;height:34px}
+.top .sub{border-left:1px solid #456064;margin-left:9px;padding-left:18px;letter-spacing:.1px;font-size:13px;font-weight:450;color:#c2d4d5}
+.top .actions{gap:14px}
+.top .btn{border-color:#4e6669;color:#f6fbfa;background:#203c40}
+.top .btn.export{background:#ecf5f3;border-color:transparent;color:var(--ink)}
+.top .quiet{display:inline-flex;align-items:center;gap:8px;color:#d5e1e1;font-size:13px;padding:7px 3px}
+.top .quiet:hover{text-decoration:underline}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.top .dot{color:var(--lime);box-shadow:0 0 0 3px #bdf18412}
+.top .dot.dim{color:#f8c975;box-shadow:none}
+main{padding:27px 0 0}
+.hero{margin-bottom:22px;align-items:flex-end;flex-wrap:wrap}
+.headline{gap:12px;flex-wrap:wrap}
+.mode,.tag,.num,.risk{display:inline-flex;align-items:center;font-size:12px;font-weight:650;gap:6px;line-height:19px;white-space:nowrap}
+.mode{padding:3px 9px;border-radius:6px;background:var(--mint);color:#076b58}
+.mode.demo{background:#fdf0cf;color:#805311}.mode.off{color:var(--red);background:#fee9ea}.mode.hold{color:#4d5a65;background:#e1e8ed}
+.hero .path{margin-top:9px;color:var(--muted);font:13px/1.45 var(--mono);overflow-wrap:anywhere}
+.hero .path .svg{width:16px}
+#clock{color:var(--muted);font-size:12px;margin-right:5px}
+.note{border:1px solid #f1d69e;background:#fff6df;color:#6f4a16;padding:12px 15px;border-radius:8px;font-size:13px;margin:0 0 16px}
+.note.error{background:#ffedef;color:#9a2430;border-color:#efc4c6}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:14px;margin-bottom:20px}
+.card{min-width:0;background:white;border-radius:13px;border:1px solid var(--line);box-shadow:0 2px 4px #12343404}
+.stat{text-align:left;padding:16px 19px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;transition:border-color .12s}
+.stat:hover,.stat[aria-pressed=true]{border-color:var(--c)}
+.stat[aria-pressed=true]{background:var(--bg);box-shadow:inset 0 0 0 1px var(--c)}
+.stathead{font-weight:590;color:#3d555a;font-size:13px;gap:9px}
+.glyph{display:inline-grid;place-items:center;width:28px;height:28px;background:var(--bg);color:var(--c);border-radius:8px}
+.stathead .svg{width:17px;height:17px;stroke-width:2}
+.stat .go{color:#8aa0a0;position:absolute;right:14px;top:19px;width:15px}
+.stat strong{font-size:32px;line-height:1.14;letter-spacing:-1.1px}
+.small{font-size:12px;color:var(--muted)}
+.high{--c:var(--red);--bg:#ffe9eb;--bar:#e1545e}
+.medium{--c:var(--amber);--bg:#fff1d5;--bar:#eea42e}
+.low{--c:var(--green);--bg:#e1f5ee;--bar:#49ae95}
+.chart{padding:16px 19px 12px}
+.chart h3{font-size:13px;letter-spacing:0}
+.chart .rowtitle span{font-size:12px;color:var(--muted)}
+.bars{height:56px;margin:8px 0 3px;display:flex;gap:clamp(2px,.32vw,5px);align-items:flex-end;background:repeating-linear-gradient(0deg,#edf1f1 0 1px,transparent 1px 26px)}
+.bucket{flex:1;display:flex;height:100%;flex-direction:column-reverse;justify-content:flex-start;align-items:stretch;gap:1px;position:relative}
+.bucket>i{display:block;background:var(--bar);border-radius:2px 2px 0 0}
+.bucket.empty>i{height:3px;background:#d8e2e1}
+.bucket:hover{background:#e7f2ef}
+.axis{display:flex;justify-content:space-between;color:#657578;font-size:11px}
+.panes{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(348px,1fr);gap:18px;align-items:start}
+.events{overflow:hidden}
+.toolbar,.pageline{padding:16px 18px;flex-wrap:wrap}
+.num,.tag{border-radius:6px;padding:1px 7px;background:#ebf0f0;color:#41575a}
+.search{display:flex;align-items:center;gap:7px;border:1px solid #d2dede;border-radius:7px;padding:6px 10px;font-size:13px;color:var(--muted);width:180px;background:white}
+.search input{width:100%;border:0;outline:0;color:var(--ink);padding:1px 0;min-width:0}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #c2eae1}
+select{border:1px solid #d2dede;border-radius:7px;padding:7px 9px;font-size:13px;background:white;max-width:100%}
+.subline{border-top:1px solid #edf1f1;padding:10px 18px;flex-wrap:wrap;background:#fbfcfc;color:var(--muted);font-size:12px}
+.link{color:var(--accent);font-weight:650;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;align-items:center;gap:11px;grid-template-columns:85px 83px minmax(114px,1fr) minmax(94px,1.4fr) 54px 13px;padding:13px 18px}
+.heading,.caption{color:#587075;text-transform:uppercase;letter-spacing:.9px;font-weight:650;font-size:10.5px}
+.heading{padding-block:10px;background:#f4f7f7;border-block:1px solid #e5ebeb}
+.heading span:nth-child(5),.n{text-align:center}
+.item{width:100%;text-align:left;min-height:63px;border-bottom:1px solid #e9eeee;background:white;color:var(--text);font-size:13px}
+.item:focus-visible{outline-offset:-3px}
+.item:hover{background:#f6fafa}
+.item.selected{background:#eaf6f2;box-shadow:inset 3px 0 var(--accent)}
+.item .more{height:15px;width:15px;color:#91a2a5}
+.item.selected .more,.item.selected .activity{color:var(--accent)}
+.item .tick{font:13px var(--mono);letter-spacing:-.3px}
+.tick small,.proc small{display:block;font:11.5px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.risk{border-radius:6px;padding:3px 8px;background:var(--bg);color:var(--c);justify-self:start;gap:5px;font-size:11.5px}
+.risk .dot{width:6px;height:6px}
+.activity{gap:7px;white-space:nowrap;font-weight:580;font-size:12.5px}
+.activity .svg{color:#588080;width:16px}
+.proc,.proc small,.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.proc{font-weight:590}
+.n{font-size:13px;font-weight:600}
+.shade{background:#edf2f2;padding:2px 7px;border-radius:5px}
+.pageline{font-size:12px;color:var(--muted);padding-block:13px}
+#pageno{min-width:38px;text-align:center}
+.emptybox{padding:44px 20px;text-align:center;color:var(--muted);line-height:1.7}
+.emptybox strong{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.paneltitle{padding:17px 19px;border-bottom:1px solid var(--line)}
+.paneltitle .inline{gap:12px}.paneltitle .inline>.svg{color:var(--accent)}
+.paneltitle .icon{min-width:29px;padding:4px;min-height:29px}
+.block{padding:16px 19px;border-bottom:1px solid #e7eded;overflow-wrap:anywhere}
+.block:last-child{border-bottom:0}
+.block h3+.small{margin-top:2px}
+.block .caption{margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.block .summary{font-size:13px;line-height:1.52;color:#344f53;margin-top:8px}
+.insight{background:var(--bg);border:1px solid transparent;padding:12px 13px;border-radius:8px;margin-top:13px;color:#34474b}
+.insight strong{color:var(--c);font-size:12px;display:block}
+.insight p{font-size:12.5px;line-height:1.48;margin-top:4px}
+.facts{display:grid;grid-template-columns:minmax(92px,30%) minmax(0,1fr);font-size:12px;gap:8px 12px}
+.facts dt{color:var(--muted)}
+.facts dd{font-weight:545;overflow-wrap:anywhere}
+.mono{font:12px/1.5 var(--mono);letter-spacing:-.18px;overflow-wrap:anywhere}
+.facts .mono{font-weight:400}
+.peer{background:#f4f8f7;border:1px solid #e0eae8;padding:11px 12px;margin:10px 0;border-radius:7px}
+.peer .inline{flex-wrap:wrap;gap:6px}
+.peer .mono{font-size:13px;color:#0a514c}
+.block .fine{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+details{font-size:12.5px}
+summary{font-weight:620;color:var(--accent)}
+details .facts{margin-top:13px}
+.hash{font:11.5px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
+.records{max-height:165px;overflow:auto;margin-top:9px}
+.records div{display:flex;justify-content:space-between;padding:5px 0;gap:9px;font:12px/1.5 var(--mono);border-top:1px solid #e2eaea;flex-wrap:wrap}
+footer{padding:18px 0 26px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+footer button{font-weight:600}
+dialog{padding:0;border:1px solid var(--line);border-radius:14px;width:min(540px,94%);max-height:85vh;color:var(--ink);box-shadow:0 18px 64px #03131332}
+dialog::backdrop{background:#0b242958}
+dialog .block p{font-size:13px;margin-top:6px;color:#42595d;line-height:1.55}
+dialog h3{margin-top:15px}dialog h3:first-child{margin-top:0}
+dialog .factline{padding:9px 0;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eff2f2;font-size:13px}
+dialog .factline span{color:var(--muted);min-width:100px}
+dialog .factline strong{overflow-wrap:anywhere;text-align:right}
+.choice{display:flex;align-items:center;padding:14px 16px;width:100%;text-align:left;gap:14px;border-radius:9px;border:1px solid var(--line);margin:10px 0}
+.choice:hover{background:var(--soft)}.choice small{display:block;margin-top:2px;color:var(--muted)}
+.choice .svg{width:20px;height:20px;color:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:23px;border-radius:10px;background:#143637;color:white;max-width:92%;padding:12px 18px;box-shadow:0 5px 24px #152d3020;z-index:5}
+@media(max-width:1140px){
+  .wrap{width:95%}.panes{grid-template-columns:minmax(0,1.9fr) minmax(318px,1fr);gap:13px}
+  .grid{grid-template-columns:70px 78px minmax(100px,1fr) minmax(78px,1.25fr) 46px 12px;gap:8px;padding-inline:13px}
+  .search{width:152px}.toolbar{padding:13px}.activity{font-size:12px;gap:5px}.item .tick{font-size:12px}
+  .cards{gap:11px}.stat{padding:14px}.block{padding:15px}
+}
+@media(max-width:960px){
+  .panes{grid-template-columns:minmax(0,1fr)}.details{scroll-margin-top:12px}
+  .top .sub{display:none}.wrap{width:94%}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}.chart{grid-column:1/-1}
+  .bars{height:42px}.stat{padding:12px 15px;gap:4px}.stat strong{font-size:27px}
+  .stat .go{top:14px}.back{display:inline-flex!important}
+  .toolbar{padding:14px}.facts{grid-template-columns:minmax(104px,23%) minmax(0,1fr)}
+}
+@media(min-width:961px){.back{display:none}}
+@media(max-width:660px){
+  .top{min-height:60px}.top .quiet b,.top .statusname,.top .sub,.stat .go,#clock,.chart .timehint{display:none}
+  .brand{font-size:20px;gap:7px}.top .actions{gap:9px}.top .btn{padding:6px 9px;font-size:12px;min-height:33px}
+  .headline{gap:9px}.hero{align-items:start;margin-bottom:15px;gap:13px}.hero .actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+  .hero .path{font-size:11.5px}.btn{padding:6px 10px;min-height:33px}
+  main{padding-top:20px}.cards{gap:7px;margin-bottom:13px}.stat{padding:11px 9px}.stathead{font-size:12px;gap:5px}
+  .glyph{height:18px;width:18px;border-radius:4px}.stathead .svg{width:13px;height:13px}.stat strong{font-size:24px}
+  .stat .small{font-size:11px}.chart{padding:10px 13px}.bars{height:38px}
+  .grid{grid-template-columns:74px 1fr 43px 12px;gap:5px 10px;padding:11px 13px}
+  .heading{display:none}.item{border-top:1px solid #e9eeee;border-bottom:0}
+  .item .activity{grid-area:1/2;font-size:13px}.item .activity .svg{display:none}
+  .item .tick{grid-area:2/1;align-self:start;color:var(--muted)}
+  .item .risk{grid-area:1/1;font-size:11px}.item .proc{grid-area:2/2;font-size:12px}
+  .item .proc small{display:none}.item .n{grid-area:1/3/3/4}.item .n::before{content:"×";color:var(--muted)}
+  .item .n span{background:none;padding:0}.item .more{grid-area:1/4/3/5}
+  .toolbar .actions{width:100%}.search{flex:1;min-width:70px}.pageline{border-top:1px solid var(--line);padding-inline:12px}
+  .pageline .small{max-width:52%}.toolbar h2,.paneltitle h2{font-size:16px}
+  .subline{padding:8px 13px}.top .quiet{font-size:11px}.top .quiet .dot{width:6px;height:6px}
+}
+@media(max-width:380px){.top .quiet .svg{display:none}.brand svg{width:28px}.stathead{font-size:11px}.stat .small{font-size:10px}.glyph{display:none}.top .quiet{gap:3px}.brand{font-size:18px}}
+@media print{
+  body{background:white;font-size:11px}.topbar{background:white;color:var(--ink)}.wrap{width:100%}
+  .panes{display:block}.details{margin-top:16px}.top .actions,.hero .actions,.toolbar .actions,.pageline,.chart,.back,dialog,footer,#toast,.stat .go,.item .more{display:none!important}
+  .cards{grid-template-columns:repeat(3,1fr)}.item,.block{break-inside:avoid}.item{min-height:0}
+  .grid{grid-template-columns:74px 80px 104px 1fr 45px;padding:7px;gap:6px}
+  .top .sub{display:none}.card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="ico-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+ <symbol id="ico-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6"/></symbol>
+ <symbol id="ico-share" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-6 4v-4h12v4"/></symbol>
+ <symbol id="ico-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="ico-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
+ <symbol id="ico-pause" viewBox="0 0 24 24"><path stroke-width="3.2" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="ico-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20ZM12 9v4m0 3h.01"/></symbol>
+ <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="ico-good" viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6ZM8.5 12l2.5 2.5 5-5"/></symbol>
+ <symbol id="ico-med" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3.5h.01"/></symbol>
+ <symbol id="ico-up" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+ <symbol id="ico-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="ico-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="ico-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="ico-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="ico-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+ <symbol id="ico-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+ <symbol id="ico-doc" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM14 4v16M7 9h3m-3 4h3"/></symbol>
+ <symbol id="ico-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></symbol>
+</svg>
+<header class="topbar">
+ <div class="top wrap">
+  <div class="inline brand">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#bdf184"/>
+    <path d="M12 30V11h10a6 6 0 0 1 0 12H12" stroke="#10292c" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="22" cy="17" r="2" fill="#10292c"/><path d="M22 23v4a4 4 0 1 0 8 0" fill="none" stroke="#10292c" stroke-width="2.7" stroke-linecap="round"/>
+   </svg>
+   PassBait<span class="sub">Windows decoy monitor</span>
+  </div>
+  <div class="actions">
+   <button class="quiet" id="status"><i class="dot" id="statusdot"></i><span><span class="statusname">System </span>status</span></button>
+   <button id="export" class="btn export" disabled><svg class="svg"><use href="#ico-export"/></svg>Export</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="hero rail">
+  <div>
+   <div class="headline inline"><h1>Decoy activity</h1><span class="mode hold" id="mode">Connecting</span></div>
+   <p class="path inline"><svg class="svg"><use href="#ico-folder"/></svg><span id="target">Waiting for the monitor</span></p>
+  </div>
+  <div class="actions">
+   <span id="clock"></span>
+   <button class="btn" id="zone" title="Switch between UTC and local time">Local time</button>
+   <button class="btn" id="pause" hidden>Pause</button>
+   <button class="btn primary" id="step" hidden><svg class="svg"><use href="#ico-add"/></svg>Simulate event</button>
+  </div>
+ </div>
+ <div id="notice" class="note" role="status" hidden></div>
+ <noscript>Enable JavaScript in your local browser to display the dashboard.</noscript>
+ <div id="content" hidden>
+  <div class="cards">
+   <button class="card stat high" data-risk="High" aria-pressed="false">
+    <span class="stathead"><span class="glyph"><svg class="svg"><use href="#ico-alert"/></svg></span>High risk</span>
+    <svg class="svg go"><use href="#ico-up"/></svg><strong>0</strong><span class="small">0 events</span>
+   </button>
+   <button class="card stat medium" data-risk="Medium" aria-pressed="false">
+    <span class="stathead"><span class="glyph"><svg class="svg"><use href="#ico-med"/></svg></span>Medium risk</span>
+    <svg class="svg go"><use href="#ico-up"/></svg><strong>0</strong><span class="small">0 events</span>
+   </button>
+   <button class="card stat low" data-risk="Low" aria-pressed="false">
+    <span class="stathead"><span class="glyph"><svg class="svg"><use href="#ico-good"/></svg></span>Low risk</span>
+    <svg class="svg go"><use href="#ico-up"/></svg><strong>0</strong><span class="small">0 events</span>
+   </button>
+   <div class="card chart">
+    <div class="rowtitle"><h3>Events <span>· Last hour</span></h3><span id="hour"></span></div>
+    <div class="bars" id="bars" role="img"></div>
+    <div class="axis"><span>60m ago</span><span>45m</span><span>30m</span><span>15m</span><span>Now</span></div>
+   </div>
+  </div>
+  <div class="panes">
+   <section class="events card" id="groups">
+    <div class="toolbar">
+     <div class="inline"><h2>Event groups</h2><span class="num" id="count"></span></div>
+     <div class="actions">
+      <label class="search"><svg class="svg"><use href="#ico-search"/></svg><input type="search" id="search" placeholder="Search activity" aria-label="Search programs, accounts, addresses and records"></label>
+      <select id="kind" aria-label="Activity type"><option value="">All activity</option><option value="file">File reads</option><option value="folder">Folder listings</option><option value="share">Share checks</option></select>
+     </div>
+    </div>
+    <div class="subline rail">
+     <span id="context"></span><button class="link" id="clear" hidden>Clear filters</button>
+    </div>
+    <div class="heading grid" aria-hidden="true"><span id="thtime">Time</span><span>Risk</span><span>Activity</span><span>Program</span><span>Events</span><span></span></div>
+    <div id="rows"></div>
+    <div class="pageline">
+     <span class="small" id="range"></span>
+     <div class="actions">
+      <button class="btn icon" id="prev" aria-label="Previous page"><svg class="svg"><use href="#ico-left"/></svg></button>
+      <span id="pageno"></span>
+      <button class="btn icon" id="next" aria-label="Next page"><svg class="svg"><use href="#ico-right"/></svg></button>
+     </div>
+    </div>
+   </section>
+   <aside class="card details" id="details" aria-label="Selected event details" tabindex="-1">
+    <div class="paneltitle"><div class="inline"><svg class="svg"><use href="#ico-doc"/></svg><h2>Event details</h2></div><button id="back" class="btn sm back">Back to list</button></div>
+    <div id="detailbody"></div>
+   </aside>
+  </div>
+ </div>
+</main>
+<footer class="wrap rail"><span id="foot">PassBait 2.0</span><button class="link" id="guide">How risk levels work</button></footer>
+<dialog id="dialog" aria-labelledby="dialogtitle"><div class="paneltitle"><h2 id="dialogtitle"></h2><button class="btn icon" id="close" aria-label="Close"><svg class="svg"><use href="#ico-cross"/></svg></button></div><div class="block" id="dialogbody"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="application/json" id="initial">{"mode":"preview","updated":"2026-12-20T18:00:00.000Z","target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","host":"LAB-PC","desktop":"Simulated","notes":[],"groups":[{"id":721834,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Users\\Jordan\\Downloads\\invoice-viewer.exe","name":"invoice-viewer.exe","pid":5260,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"High","reasons":["The program ran from a download, temporary or shared location.","Sysmon recorded an outbound connection from this process near the access. It does not prove that data was sent."],"records":[{"id":721834,"when":"2026-12-20T17:59:35.000Z"},{"id":721835,"when":"2026-12-20T17:59:35.500Z"},{"id":721836,"when":"2026-12-20T17:59:36.000Z"}],"first":"2026-12-20T17:59:35.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000f","start":"2026-12-20T17:58:48.000Z","createRecord":91030,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"e1f4ba7a193963df7735d9e94593e7c410a67dde72213f044d2f7080fef7a2eb"},"peers":[{"direction":"Outbound","ip":"203.0.113.42","port":443,"protocol":"TCP","when":"2026-12-20T17:59:33.000Z","record":91031}],"peerCount":1,"outbound":true},"evidenceFor":721834,"last":"2026-12-20T17:59:36.000Z","count":3},{"id":721830,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":5176,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721830,"when":"2026-12-20T17:58:17.500Z"},{"id":721831,"when":"2026-12-20T17:58:18.000Z"},{"id":721832,"when":"2026-12-20T17:58:18.500Z"},{"id":721833,"when":"2026-12-20T17:58:19.000Z"}],"first":"2026-12-20T17:58:17.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000e","start":"2026-12-20T17:57:31.000Z","createRecord":91028,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721830,"last":"2026-12-20T17:58:19.000Z","count":4},{"id":721828,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Users\\Jordan\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe","name":"Code.exe","pid":5092,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Medium","reasons":["A program read the decoy outside the current self-test. Check whether you opened it."],"records":[{"id":721828,"when":"2026-12-20T17:56:31.500Z"},{"id":721829,"when":"2026-12-20T17:56:32.000Z"}],"first":"2026-12-20T17:56:31.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000d","start":"2026-12-20T17:55:44.000Z","createRecord":91026,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"dc3fe8aae399b2acaa7cce9acb989b006d4b341f12ec8c3a2eeb4151061ae568"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721828,"last":"2026-12-20T17:56:32.000Z","count":2},{"id":721825,"kind":"file","activity":"File read","host":"LAB-PC","account":"NT AUTHORITY\\SYSTEM","process":"C:\\Windows\\System32\\SearchProtocolHost.exe","name":"SearchProtocolHost.exe","pid":5008,"logon":"0x3e7","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Low","reasons":["The path matches a Windows Search component. Indexing can read this file."],"records":[{"id":721825,"when":"2026-12-20T17:50:09.000Z"},{"id":721826,"when":"2026-12-20T17:50:09.500Z"},{"id":721827,"when":"2026-12-20T17:50:10.000Z"}],"first":"2026-12-20T17:50:09.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000c","start":"2026-12-20T17:49:22.000Z","createRecord":91024,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"76a00d5e05ef2915145131cc7c316047d23ac36a34453c792fc6a12bdf0c1ca9"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721825,"last":"2026-12-20T17:50:10.000Z","count":3},{"id":721819,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":4924,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721819,"when":"2026-12-20T17:44:45.500Z"},{"id":721820,"when":"2026-12-20T17:44:46.000Z"},{"id":721821,"when":"2026-12-20T17:44:46.500Z"},{"id":721822,"when":"2026-12-20T17:44:47.000Z"},{"id":721823,"when":"2026-12-20T17:44:47.500Z"},{"id":721824,"when":"2026-12-20T17:44:48.000Z"}],"first":"2026-12-20T17:44:45.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000b","start":"2026-12-20T17:44:00.000Z","createRecord":91022,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721819,"last":"2026-12-20T17:44:48.000Z","count":6},{"id":721818,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","name":"powershell.exe","pid":4840,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Medium","reasons":["A command or script host accessed the decoy. Check the program that launched it."],"records":[{"id":721818,"when":"2026-12-20T17:40:30.000Z"}],"first":"2026-12-20T17:40:30.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-00000000000a","start":"2026-12-20T17:39:42.000Z","createRecord":91020,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"53dadc40bb276161fbb4864750877d9641ebe8a5dee5ce338d2554171eebc6d1"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721818,"last":"2026-12-20T17:40:30.000Z","count":1},{"id":721816,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"NT AUTHORITY\\SYSTEM","process":"C:\\Windows\\System32\\SearchProtocolHost.exe","name":"SearchProtocolHost.exe","pid":4756,"logon":"0x3e7","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["The path matches a Windows Search component. Indexing can read this file."],"records":[{"id":721816,"when":"2026-12-20T17:36:29.500Z"},{"id":721817,"when":"2026-12-20T17:36:30.000Z"}],"first":"2026-12-20T17:36:29.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000009","start":"2026-12-20T17:35:42.000Z","createRecord":91018,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"76a00d5e05ef2915145131cc7c316047d23ac36a34453c792fc6a12bdf0c1ca9"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721816,"last":"2026-12-20T17:36:30.000Z","count":2},{"id":721815,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\System32\\notepad.exe","name":"notepad.exe","pid":4672,"logon":"0x1ffe","ip":"198.51.100.12","source":"Remote Desktop sign-in","sourceRecord":721500,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"High","reasons":["The Windows session matches an earlier network or Remote Desktop sign-in."],"records":[{"id":721815,"when":"2026-12-20T17:27:00.000Z"}],"first":"2026-12-20T17:27:00.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000008","start":"2026-12-20T17:26:12.000Z","createRecord":91016,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"cd7066f4b24dccec89137dc00ddd78f6a39fc3d63c1039ecb53356537d5ed6d3"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721815,"last":"2026-12-20T17:27:00.000Z","count":1},{"id":721814,"kind":"share","activity":"Share check","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"","name":"Network share","pid":null,"logon":"0x34ac","ip":"192.0.2.18","source":"Share client","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":5145,"risk":"Medium","reasons":["A share client requested read or list access. Look for a separate file read to confirm that it accessed the contents."],"records":[{"id":721814,"when":"2026-12-20T17:25:30.000Z"}],"first":"2026-12-20T17:25:30.000Z","evidence":null,"evidenceFor":721814,"last":"2026-12-20T17:25:30.000Z","count":1},{"id":721811,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":4504,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721811,"when":"2026-12-20T17:22:59.000Z"},{"id":721812,"when":"2026-12-20T17:22:59.500Z"},{"id":721813,"when":"2026-12-20T17:23:00.000Z"}],"first":"2026-12-20T17:22:59.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000006","start":"2026-12-20T17:22:12.000Z","createRecord":91012,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721811,"last":"2026-12-20T17:23:00.000Z","count":3},{"id":721810,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\System32\\notepad.exe","name":"notepad.exe","pid":4420,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Medium","reasons":["A program read the decoy outside the current self-test. Check whether you opened it."],"records":[{"id":721810,"when":"2026-12-20T17:19:10.000Z"}],"first":"2026-12-20T17:19:10.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000005","start":"2026-12-20T17:18:22.000Z","createRecord":91010,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"cd7066f4b24dccec89137dc00ddd78f6a39fc3d63c1039ecb53356537d5ed6d3"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721810,"last":"2026-12-20T17:19:10.000Z","count":1},{"id":721808,"kind":"file","activity":"File read","host":"LAB-PC","account":"NT AUTHORITY\\SYSTEM","process":"C:\\Windows\\System32\\SearchProtocolHost.exe","name":"SearchProtocolHost.exe","pid":4336,"logon":"0x3e7","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Low","reasons":["The path matches a Windows Search component. Indexing can read this file."],"records":[{"id":721808,"when":"2026-12-20T17:09:57.500Z"},{"id":721809,"when":"2026-12-20T17:09:58.000Z"}],"first":"2026-12-20T17:09:57.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000004","start":"2026-12-20T17:09:10.000Z","createRecord":91008,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"76a00d5e05ef2915145131cc7c316047d23ac36a34453c792fc6a12bdf0c1ca9"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721808,"last":"2026-12-20T17:09:58.000Z","count":2},{"id":721803,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":4252,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721803,"when":"2026-12-20T17:07:26.000Z"},{"id":721804,"when":"2026-12-20T17:07:26.500Z"},{"id":721805,"when":"2026-12-20T17:07:27.000Z"},{"id":721806,"when":"2026-12-20T17:07:27.500Z"},{"id":721807,"when":"2026-12-20T17:07:28.000Z"}],"first":"2026-12-20T17:07:26.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000003","start":"2026-12-20T17:06:40.000Z","createRecord":91006,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721803,"last":"2026-12-20T17:07:28.000Z","count":5},{"id":721802,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Program Files\\Python313\\python.exe","name":"python.exe","pid":4168,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":true,"code":4663,"risk":"Low","reasons":["PassBait generated this access during its own verification."],"records":[{"id":721802,"when":"2026-12-20T17:02:42.000Z"}],"first":"2026-12-20T17:02:42.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000002","start":"2026-12-20T17:01:54.000Z","createRecord":91004,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"f7cc4aec74326b30ccc214631b1ce88b39a08e798f0ac096bceaae16697b9072"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721802,"last":"2026-12-20T17:02:42.000Z","count":1},{"id":721801,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Program Files\\Python313\\python.exe","name":"python.exe","pid":4084,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":true,"code":4663,"risk":"Low","reasons":["PassBait generated this access during its own verification."],"records":[{"id":721801,"when":"2026-12-20T17:02:40.000Z"}],"first":"2026-12-20T17:02:40.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000001","start":"2026-12-20T17:01:52.000Z","createRecord":91002,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"f7cc4aec74326b30ccc214631b1ce88b39a08e798f0ac096bceaae16697b9072"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721801,"last":"2026-12-20T17:02:40.000Z","count":1}],"sysmon":{"label":"Process + network","error":"","truncated":false,"process":"2026-12-20T17:58:48.000Z","network":"2026-12-20T17:59:33.000Z","exit":""},"steps":[{"id":721837,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":5344,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721837,"when":"2026-12-20T18:00:09.000Z"},{"id":721838,"when":"2026-12-20T18:00:09.500Z"},{"id":721839,"when":"2026-12-20T18:00:10.000Z"}],"first":"2026-12-20T18:00:09.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000010","start":"2026-12-20T17:59:22.000Z","createRecord":91032,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721837,"last":"2026-12-20T18:00:10.000Z","count":3},{"id":721840,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Users\\Jordan\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe","name":"Code.exe","pid":5428,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Medium","reasons":["A program read the decoy outside the current self-test. Check whether you opened it."],"records":[{"id":721840,"when":"2026-12-20T18:00:20.000Z"}],"first":"2026-12-20T18:00:20.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000011","start":"2026-12-20T17:59:32.000Z","createRecord":91034,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"dc3fe8aae399b2acaa7cce9acb989b006d4b341f12ec8c3a2eeb4151061ae568"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721840,"last":"2026-12-20T18:00:20.000Z","count":1},{"id":721841,"kind":"file","activity":"File read","host":"LAB-PC","account":"NT AUTHORITY\\SYSTEM","process":"C:\\Windows\\System32\\SearchProtocolHost.exe","name":"SearchProtocolHost.exe","pid":5512,"logon":"0x3e7","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Low","reasons":["The path matches a Windows Search component. Indexing can read this file."],"records":[{"id":721841,"when":"2026-12-20T18:00:29.500Z"},{"id":721842,"when":"2026-12-20T18:00:30.000Z"}],"first":"2026-12-20T18:00:29.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000012","start":"2026-12-20T17:59:42.000Z","createRecord":91036,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"76a00d5e05ef2915145131cc7c316047d23ac36a34453c792fc6a12bdf0c1ca9"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721841,"last":"2026-12-20T18:00:30.000Z","count":2},{"id":721843,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Users\\Jordan\\AppData\\Local\\Temp\\sync-helper.exe","name":"sync-helper.exe","pid":5596,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"High","reasons":["The program ran from a download, temporary or shared location.","Sysmon recorded an outbound connection from this process near the access. It does not prove that data was sent."],"records":[{"id":721843,"when":"2026-12-20T18:00:39.500Z"},{"id":721844,"when":"2026-12-20T18:00:40.000Z"}],"first":"2026-12-20T18:00:39.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000013","start":"2026-12-20T17:59:52.000Z","createRecord":91038,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"71e7da1ad52d4795f213e3e0bcc748a1bf063fd3218665c51c9cc5e8821b58a7"},"peers":[{"direction":"Outbound","ip":"203.0.113.42","port":443,"protocol":"TCP","when":"2026-12-20T18:00:37.000Z","record":91039}],"peerCount":1,"outbound":true},"evidenceFor":721843,"last":"2026-12-20T18:00:40.000Z","count":2},{"id":721845,"kind":"share","activity":"Share check","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"","name":"Network share","pid":null,"logon":"0x34ac","ip":"192.0.2.18","source":"Share client","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":5145,"risk":"Medium","reasons":["A share client requested read or list access. Look for a separate file read to confirm that it accessed the contents."],"records":[{"id":721845,"when":"2026-12-20T18:00:50.000Z"}],"first":"2026-12-20T18:00:50.000Z","evidence":null,"evidenceFor":721845,"last":"2026-12-20T18:00:50.000Z","count":1},{"id":721846,"kind":"folder","activity":"Folder listed","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\explorer.exe","name":"explorer.exe","pid":5764,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup","test":false,"code":4663,"risk":"Low","reasons":["A program listed the directory. This event alone does not establish a file read."],"records":[{"id":721846,"when":"2026-12-20T18:00:59.500Z"},{"id":721847,"when":"2026-12-20T18:01:00.000Z"}],"first":"2026-12-20T18:00:59.500Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000015","start":"2026-12-20T18:00:12.000Z","createRecord":91042,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"b0b1bafd51c236721e1422625d4cf74fb06179a92dff37985cbcdd8f3e278e60"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721846,"last":"2026-12-20T18:01:00.000Z","count":2},{"id":721848,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\System32\\notepad.exe","name":"notepad.exe","pid":5848,"logon":"0x30ab","ip":"","source":"","sourceRecord":null,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"Medium","reasons":["A program read the decoy outside the current self-test. Check whether you opened it."],"records":[{"id":721848,"when":"2026-12-20T18:01:10.000Z"}],"first":"2026-12-20T18:01:10.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000016","start":"2026-12-20T18:00:22.000Z","createRecord":91044,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"cd7066f4b24dccec89137dc00ddd78f6a39fc3d63c1039ecb53356537d5ed6d3"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721848,"last":"2026-12-20T18:01:10.000Z","count":1},{"id":721849,"kind":"file","activity":"File read","host":"LAB-PC","account":"LAB-PC\\Jordan","process":"C:\\Windows\\System32\\notepad.exe","name":"notepad.exe","pid":5932,"logon":"0x1ffe","ip":"198.51.100.12","source":"Remote Desktop sign-in","sourceRecord":721500,"target":"C:\\Users\\Jordan\\Password Backup\\passwords.csv","test":false,"code":4663,"risk":"High","reasons":["The Windows session matches an earlier network or Remote Desktop sign-in."],"records":[{"id":721849,"when":"2026-12-20T18:01:20.000Z"}],"first":"2026-12-20T18:01:20.000Z","evidence":{"guid":"415cabbe-bb11-40a4-aabb-000000000017","start":"2026-12-20T18:00:32.000Z","createRecord":91046,"parent":"C:\\Windows\\explorer.exe","parentPid":2852,"hashes":{"SHA256":"cd7066f4b24dccec89137dc00ddd78f6a39fc3d63c1039ecb53356537d5ed6d3"},"peers":[],"peerCount":0,"outbound":false},"evidenceFor":721849,"last":"2026-12-20T18:01:20.000Z","count":1}]}</script>
+<script id="app">
+"use strict";
+(() => {
+const $=id=>document.getElementById(id);
+const html=(id,markup)=>{if($(id).innerHTML!==markup)$(id).innerHTML=markup};
+const txt=(id,str)=>{$(id).textContent=String(str)};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=(n,c="")=>'<svg aria-hidden="true" class="svg '+c+'"><use href="#ico-'+n+'"/></svg>';
+const tag=r=>'<span class="risk '+r.toLowerCase()+'"><i class="dot"></i>'+esc(r)+'</span>';
+const plural=(n,s)=>n+" "+s+(n===1?"":"s");
+const seed=JSON.parse($("initial").textContent);
+const server=seed.mode==="connect", preview=seed.mode==="preview";
+const fixed=["report","sample-report"].includes(seed.mode);
+let data=null, paused=false, disconnected=false, failure="", zone=false, activeRisk="", pageNum=0, selected=null;
+let bearer="", latestText="", waiting=false, steps=[], stepNum=0, previewLast=0, toastTimer, prevKeys="";
+const size=9;
+function formTime(iso,fmt){
+ const d=new Date(iso);
+ const opt=zone?{timeZone:"UTC"}:{};
+ return new Intl.DateTimeFormat("en-GB",{...fmt,...opt}).format(d);
+}
+function clock(iso){return formTime(iso,{hourCycle:"h23",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function date(iso){return formTime(iso,{month:"short",day:"2-digit"})}
+function full(iso){return iso?date(iso)+" "+clock(iso)+(zone?" UTC":""):"Unavailable"}
+function toast(t){
+ clearTimeout(toastTimer);txt("toast",t);$("toast").hidden=false;
+ toastTimer=setTimeout(()=>{$("toast").hidden=true},3400)
+}
+function note(s,error=false){
+ $("notice").hidden=!s;txt("notice",s);$("notice").className="note"+(error?" error":"");
+}
+function status(){
+ const mode=data?.mode, demo=mode==="demo"||preview||mode==="sample-report";
+ let title=disconnected?"Disconnected":!data?"Connecting":paused?"Paused":fixed?(demo?"Sample report":"Saved report"):demo?"Simulation":"Live";
+ $("mode").className="mode "+(disconnected?"off":paused?"hold":demo?"demo":fixed?"hold":"");
+ html("mode",'<i class="dot"></i>'+title);
+ $("pause").hidden=!data||fixed;
+ $("step").hidden=!preview;
+ $("step").disabled=paused;
+ html("pause",icon(paused?"play":"pause")+(paused?"Resume":"Pause"));
+ if(data){
+  $("export").disabled=false;
+  $("statusdot").className="dot"+(disconnected||data.sysmon.error||!data.sysmon.network?" dim":"");
+  txt("clock",(fixed?"Saved ":"Updated ")+full(data.updated));
+  txt("target",data.target);
+  txt("foot","PassBait 2.0   ·   "+(demo?"Simulated data only":data.host)+"   ·   Sysmon: "+data.sysmon.label+"   ·   Desktop alerts: "+data.desktop);
+  document.title="PassBait | "+(demo?"Simulation":fixed?"Activity report":"Decoy activity");
+ }
+ const notes=[...(data?.notes||[])];
+ if(paused)notes.unshift(preview?"Simulation paused. Resume to generate more examples.":"Display paused. Monitoring continues in the terminal.");
+ if(failure)notes.unshift(failure);
+ note(notes.join("  "),disconnected)
+}
+function chart(){
+ const rows=data.groups, end=Date.parse(data.updated);
+ const series=Array.from({length:30},()=>({High:0,Medium:0,Low:0,total:0}));
+ for(const g of rows){
+  for(const r of g.records){
+   let diff=end-Date.parse(r.when);
+   if(diff<0||diff>=3600000)continue;
+   const bucket=series[29-Math.floor(diff/120000)];
+   bucket[g.risk]++;bucket.total++;
+  }
+ }
+ const max=Math.max(...series.map(b=>b.total),1);
+ const total=series.reduce((n,b)=>n+b.total,0);
+ txt("hour",plural(total,"event"));
+ $("bars").setAttribute("aria-label",plural(total,"event")+" in the last hour, grouped in two-minute intervals");
+ html("bars",series.map((b,i)=>{
+  const caption=clock(end-(30-i)*120000)+" – "+clock(end-(29-i)*120000)+" · "+b.High+" high, "+b.Medium+" medium, "+b.Low+" low";
+  const marks=["Low","Medium","High"].filter(k=>b[k]).map(k=>'<i class="'+k.toLowerCase()+'" style="height:'+Math.max(4,93*b[k]/max)+'%"></i>').join("");
+  return '<div class="bucket '+(!b.total?"empty":"")+'" title="'+esc(caption)+'">'+(marks||"<i></i>")+'</div>'
+ }).join(""))
+}
+function rowMatch(g, q){
+ if(activeRisk&&activeRisk!==g.risk)return false;
+ if($("kind").value&&$("kind").value!==g.kind)return false;
+ return !q||JSON.stringify(g).toLowerCase().includes(q);
+}
+function rowHtml(g){
+ return '<button class="grid item'+(g.id===selected?" selected":"")+'" data-group="'+g.id+'" aria-pressed="'+(g.id===selected)+'">'+
+ '<span class="tick">'+clock(g.last)+'<small>'+date(g.last)+'</small></span>'+tag(g.risk)+
+ '<span class="inline activity">'+icon(g.kind)+esc(g.activity)+'</span>'+
+ '<span class="proc" title="'+esc(g.process||g.name)+'">'+esc(g.name)+'<small>'+esc(g.test?"Self-test":g.account)+'</small></span>'+
+ '<span class="n"><span class="'+(g.count>1?"shade":"")+'">'+g.count+'</span></span>'+icon("right","more")+'</button>'
+}
+function detail(g){
+ const body=$("detailbody");
+ const hash=JSON.stringify([zone,g]);
+ if(latestText===hash)return;
+ latestText=hash;
+ const opened=new Set([...body.querySelectorAll("details[open]")].map(d=>d.dataset.box));
+ if(!g){body.innerHTML='<div class="emptybox">Select an event group to inspect it.</div>';return}
+ const ev=g.evidence;
+ const facts=rows=>'<dl class="facts">'+rows.map(([key,v,mono])=>'<dt>'+esc(key)+'</dt><dd class="'+(mono?"mono":"")+'">'+esc(v??"Unavailable")+'</dd>').join("")+'</dl>';
+ const section=(key,title,body)=>'<details data-box="'+key+'"'+(opened.has(key)?" open":"")+'><summary>'+esc(title)+'</summary>'+body+'</details>';
+ let panel='<div class="block"><div class="rowtitle"><h3>'+esc(g.activity)+(g.test?' <span class="tag">Self-test</span>':'')+'</h3>'+tag(g.risk)+'</div>'+
+ '<p class="fine">'+esc(full(g.last))+' · '+plural(g.count,"event")+' · Security '+g.code+'</p>'+
+ '<div class="insight '+g.risk.toLowerCase()+'"><strong>Why '+g.risk.toLowerCase()+' risk?</strong>'+
+ g.reasons.map(r=>'<p>'+esc(r)+'</p>').join("")+'</div></div>';
+ const fields=[["Target",g.target,true],["Account",g.account],["Program",g.process||"Unavailable",true],["Process ID",g.pid],["Logon ID",g.logon||"Unavailable",true]];
+ if(g.source)fields.push([g.source+" IP",g.ip||"Unavailable",true]);
+ else fields.push(["Session IP","Unavailable"]);
+ if(g.sourceRecord)fields.push(["Sign-in record","4624 · #"+g.sourceRecord]);
+ panel+='<div class="block"><div class="caption">Windows access</div>'+facts(fields)+
+ (g.source?'<p class="fine">An IP can belong to a relay or shared computer. It cannot identify the operator.</p>':"")+'</div>';
+ panel+='<div class="block"><div class="caption">'+icon("pulse")+' Microsoft Sysmon</div>';
+ if(ev){
+  panel+=facts([["Parent",ev.parent||"Unavailable",true],["Started",full(ev.start)]]);
+  if(ev.peers.length){
+   panel+=ev.peers.map(p=>'<div class="peer"><div class="inline"><strong>'+esc(p.direction)+'</strong><span class="mono">'+esc((p.ip.includes(":")?"["+p.ip+"]":p.ip)+":"+p.port)+'</span></div><div class="fine">'+esc(p.protocol)+' · '+clock(p.when)+' · Event 3 / #'+p.record+'</div></div>').join("");
+   panel+='<p class="fine">'+(ev.peerCount>ev.peers.length?"Showing 8 of "+ev.peerCount+". ":"")+'Connections within 30 seconds of record #'+g.evidenceFor+'. The peer may be unrelated to the file access.</p>'
+  }else panel+='<p class="fine">No matching connection in the 30 seconds before or after this access.</p>';
+  const hs=Object.entries(ev.hashes).map(([alg,v])=>'<p class="fine">'+esc(alg)+'</p><div class="hash">'+esc(v)+'</div>').join("");
+  panel+='<div style="height:10px"></div>'+section("process","Process identity & hashes",facts([["Event 1","#"+ev.createRecord],["Parent PID",ev.parentPid],["Process GUID",ev.guid,true]])+(hs||'<p class="fine">No executable hash was recorded.</p>'))
+ }else{
+  panel+='<p class="summary">'+(g.kind==="share"?"File-share checks lack a local process identity.":"No matching process start was available for this access.")+'</p>'+
+  '<p class="fine">Use System status to check which logs are available.</p>'
+ }
+ panel+='</div><div class="block">'+section("records","Windows records ("+g.count+")",'<p class="fine">'+esc(g.host)+' · Security log · '+g.code+'</p><div class="records">'+g.records.map(r=>'<div><span>#'+r.id+'</span><span>'+esc(full(r.when))+'</span></div>').join("")+'</div>')+'</div>';
+ body.innerHTML=panel
+}
+function render(){
+ status();
+ if(!data)return;
+ $("content").hidden=false;
+ for(const btn of document.querySelectorAll("[data-risk]")){
+  const k=btn.dataset.risk, groups=data.groups.filter(g=>g.risk===k);
+  btn.setAttribute("aria-pressed",String(activeRisk===k));
+  btn.querySelector("strong").textContent=groups.length;
+  btn.querySelector(".small").textContent=plural(groups.reduce((n,g)=>n+g.count,0),"event");
+  btn.title="Filter "+k.toLowerCase()+" risk groups"
+ }
+ chart();
+ txt("zone",zone?"UTC":"Local time");
+ txt("thtime",zone?"UTC":"Time");
+ const q=$("search").value.trim().toLowerCase();
+ const filtered=data.groups.filter(g=>rowMatch(g,q));
+ const pages=Math.max(1,Math.ceil(filtered.length/size));
+ pageNum=Math.min(pageNum,pages-1);
+ const start=pageNum*size,end=Math.min(filtered.length,start+size);
+ const showing=filtered.slice(start,end);
+ if(!filtered.some(g=>g.id===selected))selected=showing[0]?.id??null;
+ txt("count",filtered.length);
+ $("clear").hidden=!(q||activeRisk||$("kind").value);
+ const total=filtered.reduce((n,g)=>n+g.count,0);
+ txt("context",(activeRisk?activeRisk+" risk · ":"")+plural(total,"event")+" · Repeats grouped within 30s");
+ const markup=showing.map(rowHtml).join("")||'<div class="emptybox"><strong>No matching activity</strong>'+(data.groups.length?"Clear the filters to see all events.":"New decoy events will appear here.")+'</div>';
+ if(markup!==prevKeys){
+  const focused=document.activeElement?.dataset?.group;
+  $("rows").innerHTML=markup;
+  prevKeys=markup;
+  if(focused)$("rows").querySelector('[data-group="'+focused+'"]')?.focus({preventScroll:true})
+ }
+ txt("range",filtered.length?(start+1)+"–"+end+" of "+plural(filtered.length,"group"):"0 groups");
+ txt("pageno",(pageNum+1)+" / "+pages);
+ $("prev").disabled=pageNum===0;
+ $("next").disabled=pageNum===pages-1;
+ detail(filtered.find(g=>g.id===selected))
+}
+function filterChanged(){
+ pageNum=0;selected=null;render()
+}
+function modal(title,body){
+ txt("dialogtitle",title);
+ $("dialogbody").innerHTML=body;
+ if(!$("dialog").open)$("dialog").showModal()
+}
+function systemStatus(){
+ if(!data){modal("System status","<p>Open the full private link from the PassBait terminal.</p>");return}
+ const sys=data.sysmon;
+ const line=(name,value)=>'<div class="factline"><span>'+esc(name)+'</span><strong>'+esc(value)+'</strong></div>';
+ const mock=preview||["demo","sample-report"].includes(data.mode);
+ const rows=[["Source",mock?"Simulated events":fixed?"Saved Windows events":"Windows Security"],
+ ["Computer",data.host],["Latest update",full(data.updated)],["Desktop alerts",data.desktop],
+ ["Sysmon records",sys.label],["Last process start",full(sys.process)],["Last connection",full(sys.network)],["Last process exit",full(sys.exit)]];
+ modal("System status",rows.map(a=>line(...a)).join("")+
+ (mock?"<p>This is simulated data. It reads no Windows logs.</p>":"")+
+ "<h3>About Sysmon</h3><p>PassBait looks for process starts, network connections and exits in the local Sysmon log. These times describe the retained records and cannot guarantee the service is running.</p>"+
+ (!sys.network?"<p>Check the optional setup guide in the sysmon folder. Existing configurations may omit network events.</p>":"")+
+ (fixed?"<p>This page is an offline snapshot.</p>":mock?"":"<p>In the terminal, press N to test a desktop alert or R to save a report. Press Q to stop monitoring.</p>"))
+}
+function download(blob,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function request(path){
+ const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),5000);
+ try{
+  const r=await fetch(path,{headers:{Authorization:"Bearer "+bearer},cache:"no-store",credentials:"omit",mode:"same-origin",redirect:"error",signal:controller.signal});
+  if(r.status===401)throw new Error("key");
+  if(!r.ok)throw new Error("network");
+  return path.endsWith("report")?await r.blob():await r.json()
+ }finally{clearTimeout(timeout)}
+}
+function exportMenu(){
+ const option=(id,ico,title,desc)=>'<button class="choice" id="'+id+'">'+icon(ico)+'<span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></span></button>';
+ modal("Export activity","<p>Reports include device details. Keep them private.</p>"+
+ (server&&!disconnected?option("saveHtml","doc","Offline HTML report","All groups from the latest server update"):"")+
+ option("saveJson","export","Evidence JSON","All groups in the current view, including filtered-out rows")+
+ option("print","print","Print this page","Current table page and selected details"));
+ if($("saveHtml"))$("saveHtml").onclick=async()=>{
+  $("dialog").close();
+  try{download(await request("/api/report"),"PassBait-report.html")}catch{toast("Could not export. Check the monitoring terminal.")}
+ };
+ $("saveJson").onclick=()=>{
+  const {steps,...safe}=data;
+  download(new Blob([JSON.stringify(safe,null,2)],{type:"application/json"}),"PassBait-evidence.json");
+  $("dialog").close()
+ };
+ $("print").onclick=()=>{$("dialog").close();window.print()}
+}
+$("close").onclick=()=>$("dialog").close();
+$("status").onclick=systemStatus;
+$("export").onclick=exportMenu;
+$("guide").onclick=()=>modal("How risk levels work",
+ "<p>Risk sets review priority. A high score cannot confirm malware or identify a person.</p>"+
+ "<h3>High</h3><p>A file read with a stronger signal, such as a remote sign-in, a temporary executable path or a script host with a nearby outbound connection.</p>"+
+ "<h3>Medium</h3><p>Ordinary file reads outside the test, file-share checks and unusual folder access. Your own editors can generate these alerts.</p>"+
+ "<h3>Low</h3><p>Current self-tests, typical folder listings or reads by recognized Windows indexing paths. File names and paths alone cannot prove safety.</p>"+
+ "<h3>Grouped events</h3><p>Counts on the cards show groups. Repeated access of the same kind by the same program, account and session is grouped for 30 seconds. Select a row to see all its record numbers.</p>");
+$("zone").onclick=()=>{zone=!zone;render()};
+$("rows").onclick=e=>{
+ const item=e.target.closest("[data-group]");if(!item)return;
+ selected=Number(item.dataset.group);render();
+ if(matchMedia("(max-width:960px)").matches)$("details").focus()
+};
+$("back").onclick=()=>{$("groups").scrollIntoView();$("rows").querySelector(".selected")?.focus({preventScroll:true})};
+document.querySelectorAll("[data-risk]").forEach(b=>b.onclick=()=>{
+ activeRisk=activeRisk===b.dataset.risk?"":b.dataset.risk;filterChanged()
+});
+$("clear").onclick=()=>{activeRisk="";$("search").value="";$("kind").value="";filterChanged()};
+$("prev").onclick=()=>{pageNum--;selected=null;render()};
+$("next").onclick=()=>{pageNum++;selected=null;render()};
+$("search").oninput=filterChanged;
+$("kind").onchange=filterChanged;
+$("pause").onclick=()=>{
+ paused=!paused;
+ if(!paused){
+  previewLast=Date.now();
+  if(server)poll();
+ }
+ status()
+};
+function retime(obj,amount){
+ if(typeof obj==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(obj))return new Date(Date.parse(obj)+amount).toISOString();
+ if(!obj||typeof obj!=="object")return obj;
+ if(Array.isArray(obj))return obj.map(v=>retime(v,amount));
+ return Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,retime(v,amount)]))
+}
+function simulate(manual=false){
+ if(paused||!preview)return;
+ const model=steps[stepNum%steps.length];
+ const g=retime(model,Date.now()-Date.parse(model.last));
+ stepNum++;
+ const start=900000+stepNum*10;
+ g.id=start;g.evidenceFor=start;
+ g.records.forEach((r,i)=>r.id=start+i);
+ if(g.evidence){
+  g.evidence.guid="415cabbe-bb11-40a4-aabb-"+String(stepNum).padStart(12,"0");
+  g.evidence.createRecord=start+7;
+  data.sysmon.process=g.evidence.start;
+  g.evidence.peers.forEach(p=>{p.record=start+8;data.sysmon.network=p.when})
+ }
+ data.groups.unshift(g);data.groups.length=Math.min(data.groups.length,100);
+ previewLast=Date.now();data.updated=new Date().toISOString();
+ if(manual){activeRisk="";$("kind").value="";$("search").value="";pageNum=0;selected=g.id}
+ render();toast("Simulated "+g.activity.toLowerCase()+" · "+g.name)
+}
+$("step").onclick=()=>simulate(true);
+async function poll(){
+ if(paused||waiting)return;
+ waiting=true;
+ try{
+  if(!bearer)throw new Error("key");
+  const response=await request("/api/state");
+  if(paused)return;
+  const oldStamp=data?.updated;
+  data=response;
+  if(oldStamp!==data.updated)previewLast=Date.now();
+  disconnected=Date.now()-previewLast>14500;
+  failure=disconnected?"The monitor stopped updating. Showing the last available data. Check the terminal.":"";
+  render()
+ }catch(e){
+  disconnected=true;
+  failure=e.message==="key"?"Open the full private link printed by PassBait, including the part after #.":"Connection lost. Showing the last available data. Check the terminal and use the latest private link.";
+  status()
+ }finally{waiting=false}
+}
+if(server){
+ bearer=location.hash.slice(1);
+ try{
+  if(bearer){sessionStorage.setItem("pb2",bearer);history.replaceState(null,"",location.pathname)}
+  else bearer=sessionStorage.getItem("pb2")||""
+ }catch{}
+ poll();setInterval(poll,2000)
+}else if(preview){
+ steps=seed.steps;delete seed.steps;
+ data=retime(seed,Date.now()-Date.parse(seed.updated));previewLast=Date.now();render();
+ setInterval(()=>{if(!paused&&Date.now()-previewLast>=12000)simulate()},1000)
+}else{data=seed;render()}
+})();
+</script>
+</body>
+</html>

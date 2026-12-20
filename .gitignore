@@ -1,0 +1,26 @@
+# Local Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keep local audit data, decoys and session exports private
+.env
+.env.*
+*.csv
+*.evtx
+*.log
+*.etl
+*.trace
+*.zip
+*.pdf
+*.json
+*.html
+!PassBait-Demo.html
+!passbait_lib/dashboard.html
+Password Backup/

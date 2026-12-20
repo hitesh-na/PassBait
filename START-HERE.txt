@@ -1,0 +1,74 @@
+PASSBAIT 2.0   /   Windows decoy monitor
+
+QUICK PREVIEW
+
+Open PassBait-Demo.html in a browser. It simulates activity every 12 seconds.
+Choose Simulate event for another example. Select High risk, open a file read
+and expand Process identity & hashes. The demo never reads your Windows logs.
+
+UPGRADE ON THE PC YOU ALREADY TESTED
+
+1. Press Q in your previous monitor to stop it. Extract the whole ZIP into a
+   new folder. Leave the installed Password Backup folder, its CSV and the
+   existing setup record alone. Keep the passbait_lib folder with passbait.py.
+
+2. Review the extracted source. Right-click Start-PassBait.cmd and choose
+   Run as administrator, using the same Windows account you used last time.
+   On Windows 11 you may need Show more options.
+
+   If you prefer your previous terminal workflow, open an administrator
+   terminal in the extracted folder containing passbait.py and run
+
+       py -I .\passbait.py
+
+   PassBait checks the existing decoy and references the old setup record
+   without changing either. If you see a CREATE prompt on a PC you already
+   set up, press Enter to cancel and check which Windows account is active.
+
+3. Wait for PASS and the dashboard link. Copy the ENTIRE line starting
+   with http://127.0.0.1 into your normal browser on this PC. Keep the
+   part after #. This private link changes each time PassBait starts.
+   Avoid sharing screenshots of the link. Leave the terminal running.
+
+4. Press N in the terminal to test the Windows notification. In File Explorer
+   open %USERPROFILE%\Password Backup. Right-click passwords.csv and choose
+   Open with > Notepad. Close it without saving. Within a few seconds, look
+   for a medium-risk file read in the dashboard. A folder listing can also
+   appear. You never need to run malware to test the project.
+
+5. Click a row for evidence. Use Export > Offline HTML report to save a
+   snapshot in your browser. JSON exports contain the full list of groups.
+   Close the monitor with Q. The browser alone cannot stop it.
+
+TERMINAL KEYS
+
+   D    Show the private dashboard link again
+   N    Test a desktop notification
+   R    Save an offline report under your Windows profile
+   Q    Stop monitoring and close the local server
+
+OPTIONAL MICROSOFT SYSMON
+
+Click System status in the dashboard. PassBait automatically uses available
+Sysmon records. If the log is unavailable, the normal monitor still works.
+For network evidence, read sysmon\SETUP.txt. A first-install configuration
+is provided. No drivers are bundled or installed automatically.
+
+FIRST INSTALL ON ANOTHER PC
+
+Use a local NTFS profile, administrator access and Python 3.11 or newer.
+No pip packages are required. Visit https://www.python.org/downloads/windows/
+if neither py nor python is installed. Type CREATE only after reviewing
+the two new paths and the persistent, system-wide File System audit setting.
+Setup refuses to overwrite any existing folder. No real accounts are needed.
+
+TROUBLESHOOTING
+
+* No alert? Press N, check Windows notifications and Do not disturb, then
+  open a fresh copy of Notepad and read the decoy again. Startup history,
+  low-risk groups and self-test events are silent. Windows can suppress alerts.
+* No dashboard? Press D, open the new complete link in a browser on this PC
+  and keep the monitor running. Open the demo file only for a simulation.
+* Failed self-test? Stay in the same Windows account, check the terminal's
+  error and run py -I .\passbait.py --test. Do not replace or edit the CSV.
+* Read README.md for risk rules, privacy, verification and safe removal.
