@@ -1,0 +1,12 @@
+<Sysmon schemaversion="4.90">
+  <!-- Optional first-install profile for a personal Windows lab.
+       Logs process starts, process exits and network connections across the PC.
+       Do not replace an existing security configuration with this example. -->
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <DnsLookup>false</DnsLookup>
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude" />
+    <NetworkConnect onmatch="exclude" />
+    <ProcessTerminate onmatch="exclude" />
+  </EventFiltering>
+</Sysmon>

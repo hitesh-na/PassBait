@@ -1,0 +1,91 @@
+PassBait 2.0   /   Optional Microsoft Sysmon evidence
+
+PassBait automatically reads the local Sysmon Operational log. No service
+is required for the basic decoy, risk levels or desktop notifications.
+The program never installs a driver or changes Sysmon settings.
+
+Start with the System status button in the live dashboard. If it shows
+recent process starts and connections, you can skip installation.
+
+BEFORE YOU INSTALL
+
+Only do this on a PC you administer. On a managed device, ask the security
+administrator to confirm the existing policy. Sysmon installs a persistent
+service and driver. It can log sensitive process command lines and network
+metadata for the entire PC, even after you quit PassBait. The included XML
+requests SHA-256 image hashes and all process starts, process exits and
+network connections. It can generate substantial log volume. PassBait
+discards command lines and only displays process evidence for decoy events.
+
+Use Windows PowerShell as administrator. First check for an existing service.
+
+    Get-Service -Name 'Sysmon*' -ErrorAction SilentlyContinue
+
+If any service is listed or you know the PC has Sysmon, skip the install.
+Never overwrite an existing configuration with this sample. If network
+data is absent, have the owner check coverage for event IDs 1, 3 and 5.
+There is no need to install both versions of Sysmon.
+
+FRESH INSTALL   /   Choose one method
+
+In PowerShell, navigate to the extracted PassBait folder, the one containing
+passbait.py. Keep this working directory for the commands below.
+
+    $config = (Resolve-Path '.\sysmon\PassBait-Sysmon.xml').Path
+
+A. Windows 11 with the built-in Sysmon optional feature
+
+    Get-WindowsOptionalFeature -Online -FeatureName Sysmon
+
+If the feature is available and Disabled, enable it with this command.
+If it is already Enabled, skip this step.
+
+    Enable-WindowsOptionalFeature -Online -FeatureName Sysmon
+
+If Windows requests a restart, do that and return to this folder. Set
+$config again. If no Sysmon service is installed, run the Microsoft tool.
+
+    sysmon -i "$config"
+
+B. Standalone Microsoft Sysinternals Sysmon on a supported x64 PC
+
+Use this option only when built-in Sysmon is absent. Get the official
+Sysmon archive from https://learn.microsoft.com/sysinternals/downloads/sysmon
+Extract it into a separate trusted folder. In Properties > Digital Signatures,
+check that Sysmon64.exe has a valid Microsoft signature. Use its actual path
+in the example below. Review the Microsoft terms when prompted.
+
+    & 'C:\Tools\Sysmon\Sysmon64.exe' -i "$config"
+
+VERIFY THE RESULT
+
+1. Launch a new application after installation. Use Event Viewer >
+   Applications and Services Logs > Microsoft > Windows > Sysmon > Operational
+   to check the events. Event 1 is a process start, 3 is a network connection
+   and 5 is a process exit. It can take time for normal traffic to appear.
+2. From the extracted PassBait folder, run the verification command.
+
+    py -I .\passbait.py --test
+
+3. Launch PassBait again. Review System status. Expand Process identity &
+   hashes under a file read. Long-running programs started before Sysmon
+   was enabled can lack matching start events. Self-test events do not
+   need network access. No matching connection is an expected result.
+
+PassBait matches the Windows computer, process ID, executable path and lifetime
+in this boot. It uses Sysmon process GUIDs for connections, accepts the same
+process within 30 seconds on either side of access and shows at most eight
+nearby connections. Network activity may be unrelated to a read. A peer IP
+may be a shared service or relay. Neither proves who controlled the program.
+
+The monitor retries an unavailable Sysmon log every 30 seconds. It retains
+up to 25,000 matching records over approximately 24 hours. Older evidence,
+filtered connections, missing records or a busy event log can leave gaps.
+The displayed times describe records observed, not service health.
+
+Use the publisher's instructions to manage or remove a lab installation.
+Stopping PassBait leaves Sysmon and any existing logging policies in place.
+
+Microsoft documentation
+https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/how-to-enable-sysmon
+https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
